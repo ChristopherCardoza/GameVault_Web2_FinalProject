@@ -58,3 +58,7 @@ The features include a login system for users where they create an account and a
 | **POST /games/:id** | `GameController::addGame` | 201 /games | Adds game and redirects to games |
 | **DELETE /games/:id/review/:id** | `GameController::deleteReview` | 201 | Deletes a review |
 | **POST /games/:id/review/:id** | `ReviewController::addReview` | 201 | Adds a review of a game and redirects to the review |
+
+
+![Database image](./Proposal_Images/DatabaseDesign.png)
+![Wireframe image](./Proposal_Images/WireFrame.png)
