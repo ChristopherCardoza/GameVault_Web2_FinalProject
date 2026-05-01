@@ -76,17 +76,32 @@ The features include a login system for users where they create an account and a
 - When creating an account, ensure the password fits a crteria.
 - When logging in, ensure the user exists.
 - When logging in, ensure the username and password combo are valid.
-- Ensure only an admin can add, edit, or remove a game
-- When adding a game, ensure all fields are filled out and valid
-- When buying a game, ensure the user is logged in
-- When a user goes to their cart, ensure they are logged in
-- When making a review, the user must have the game the review is for in the purchased games
+- Ensure only an admin can add, edit, or remove a game.
+- When adding a game, ensure all fields are filled out and valid.
+- When buying a game, ensure the user is logged in.
+- When buying a game, ensure it goes to the user's cart.
+- When a user goes to their cart, ensure they are logged in.
+- When making a review, the user must have the game the review is for in the purchased games.
 
 ## Files and Folder Template
 
 ### Client
 
+- HomePage/GamePage
+- Login
+- Create Account
+- Account Info
+- Cart
+- Game Details
+- Game Review
+
 ### Server
+
+- HomeController
+- AuthenticationController
+- GameController
+- CartController
+- ReviewController
 
 ### Model
 
