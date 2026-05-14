@@ -1,0 +1,11 @@
+DROP DATABASE IF EXISTS "MyDB";
+CREATE DATABASE "MyDB";
+
+\c GameVault;
+
+DROP TABLE IF EXISTS users;
+
+
+CREATE TABLE table_name (
+    id SERIAL PRIMARY KEY,
+);
