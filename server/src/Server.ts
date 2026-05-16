@@ -3,12 +3,17 @@ import http, { IncomingMessage, ServerResponse } from "http";
 import Request from "./router/Request";
 import Response, { StatusCode } from "./router/Response";
 import Router from "./router/Router";
-import Controller from "./controllers/Controller";
 import postgres from "postgres";
 
 import fs from "fs/promises";
 import SessionManager from "./auth/SessionManager";
 import Cookie from "./auth/Cookie";
+
+import HomeController from "./controllers/HomeController";
+import AuthController from "./controllers/AuthController";
+import GameController from "./controllers/GameController";
+import CartController from "./controllers/CartController";
+import ReviewController from "./controllers/ReviewController";
 
 /**
  * Options for creating a new Server instance.
@@ -32,7 +37,12 @@ export default class Server {
 	private server: http.Server;
 	private sql: postgres.Sql;
 	private router: Router;
-	private Controller: Controller;
+
+	private homeController: HomeController;
+	private authController: AuthController;
+	private gameController: GameController;
+	private cartController: CartController;
+	private reviewController: ReviewController;
 
 	/**
 	 * Initializes a new Server instance. The server is not started until the `start` method is called.
@@ -45,14 +55,23 @@ export default class Server {
 		this.port = serverOptions.port;
 
 		this.router = new Router();
-		this.Controller = new Controller(this.sql);
-		this.Controller.registerRoutes(this.router);
+		this.homeController = new HomeController(this.sql);
+		this.authController = new AuthController(this.sql);
+		this.gameController = new GameController(this.sql);
+		this.cartController = new CartController(this.sql);
+		this.reviewController = new ReviewController(this.sql);
+
+		this.homeController.registerRoutes(this.router);
+		this.authController.registerRoutes(this.router);
+		this.gameController.registerRoutes(this.router);
+		this.cartController.registerRoutes(this.router);
+		this.reviewController.registerRoutes(this.router);
 
 		this.router.get("/", (req: Request, res: Response) => {
 			res.send({
 				statusCode: StatusCode.OK,
 				message: "Homepage!",
-				
+
 				payload: {
 					title: "My App",
 				},
