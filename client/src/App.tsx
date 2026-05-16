@@ -10,8 +10,7 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import "./App.css";
 
 import NavBar from "./components/NavBar";
-
-//you will need to create and import required components based on your routes.
+import HomePage from "./pages/HomePage";
 function App() {
 	return (
 		<>
@@ -25,7 +24,7 @@ function App() {
 					<article>
 						<Routes>
 							{/*Define application  routes for your application*/}
-							<Route path="/" element={<Home />} />
+							<Route path="/" element={<HomePage />} />
 						</Routes>
 					</article>
 				</div>
