@@ -2,6 +2,7 @@ import postgres from "postgres";
 import Request from "../router/Request";
 import Response, { StatusCode } from "../router/Response";
 import Router from "../router/Router";
+import Game from "../models/Game";
 
 /**
  * Controller for handling Todo CRUD operations.
@@ -29,9 +30,18 @@ export default class HomeController {
 	}
 
 	index = async (req: Request, res: Response) => {
-		res.send({
-			statusCode: StatusCode.OK,
-			message: "Home page route is working!",
-		});
+		try {
+			const allGames = await Game.readAll(this.sql);
+			res.send({
+				statusCode: StatusCode.OK,
+				message: "Welcome to GameVault API",
+				payload: allGames.map((game) => game.props),
+			});
+		} catch (error) {
+			res.send({
+				statusCode: StatusCode.InternalServerError,
+				message: "Error retrieving games",
+			});
+		}
 	};
 }

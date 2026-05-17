@@ -2,6 +2,7 @@ import postgres from "postgres";
 import Request from "../router/Request";
 import Response, { StatusCode } from "../router/Response";
 import Router from "../router/Router";
+import Game from "../models/Game";
 
 export default class GameController {
 	private sql: postgres.Sql<any>;
@@ -20,14 +21,23 @@ export default class GameController {
 	}
 
 	index = async (req: Request, res: Response) => {
-		res.send({
-			statusCode: StatusCode.OK,
-			message: "Game index route is working!",
-		});
+		try {
+			const games = await Game.readAll(this.sql);
+			res.send({
+				statusCode: StatusCode.OK,
+				message: "Games retrieved successfully",
+				payload: games.map((game) => game.props),
+			});
+		} catch (error) {
+			res.send({
+				statusCode: StatusCode.InternalServerError,
+				message: "Error retrieving games",
+			});
+		}
 	};
 
 	addGame = async (req: Request, res: Response) => {
-		// Here implement logic to add a new game (ADMIN ONLY)
+		//TODO Here implement logic to add a new game (ADMIN ONLY)
 		res.send({
 			statusCode: StatusCode.OK,
 			message: "Add game logic here",
@@ -35,15 +45,32 @@ export default class GameController {
 	};
 
 	getGame = async (req: Request, res: Response) => {
-		// Here implement logic to get a game by id
-		res.send({
-			statusCode: StatusCode.OK,
-			message: "Get game logic here",
-		});
+		try {
+			const urlParts = req.getURL().pathname.split("/");
+			const id = parseInt(urlParts[urlParts.length - 1]);
+			const game = await Game.read(this.sql, id);
+			if (!game) {
+				res.send({
+					statusCode: StatusCode.NotFound,
+					message: "Game not found",
+				});
+				return;
+			}
+			res.send({
+				statusCode: StatusCode.OK,
+				message: "Game retrieved successfully",
+				payload: game.props,
+			});
+		} catch (error) {
+			res.send({
+				statusCode: StatusCode.InternalServerError,
+				message: "Error retrieving game",
+			});
+		}
 	};
 
 	updateGame = async (req: Request, res: Response) => {
-		// Here implement logic to update a game by id (ADMIN ONLY)
+		//TODO Here implement logic to update a game by id (ADMIN ONLY) - These remaining need to be done with authenticatoin which is not set up yet
 		res.send({
 			statusCode: StatusCode.OK,
 			message: "Update game logic here",
@@ -51,7 +78,7 @@ export default class GameController {
 	};
 
 	deleteGame = async (req: Request, res: Response) => {
-		// Here implement logic to delete a game by id (ADMIN ONLY)
+		//TODO Here implement logic to delete a game by id (ADMIN ONLY)
 		res.send({
 			statusCode: StatusCode.OK,
 			message: "Delete game logic here",
