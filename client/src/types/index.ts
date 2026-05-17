@@ -10,3 +10,13 @@ export interface Game {
 	publisher?: string;
 	imageUrl?: string;
 }
+
+export interface Review {
+	id: number;
+	userId: number;
+	username?: string;
+	gameId: number;
+	rating: number;
+	comment?: string;
+	reviewDate: string;
+}

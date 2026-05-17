@@ -1,0 +1,15 @@
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-md);
+	max-height: 320px;
+	overflow-y: auto;
+	padding-right: var(--space-sm);
+}
+
+.empty {
+	margin: 0;
+	padding: var(--space-md);
+	text-align: center;
+	opacity: 0.85;
+}
