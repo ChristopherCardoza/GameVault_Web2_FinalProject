@@ -1,0 +1,100 @@
+.header {
+	width: 100%;
+}
+
+.nav {
+	background-color: cornflowerblue;
+	color: whitesmoke;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-md);
+	padding: 0.75rem 1.5rem;
+	width: 100%;
+	box-sizing: border-box;
+	position: sticky;
+	top: 0;
+	z-index: 100;
+}
+
+.left,
+.right {
+	display: flex;
+	align-items: center;
+	gap: var(--space-lg);
+}
+
+.brand {
+	font-weight: 800;
+	font-size: 1.25rem;
+	color: whitesmoke;
+	text-decoration: none;
+}
+
+.link {
+	color: whitesmoke;
+	text-decoration: none;
+	font-weight: 500;
+}
+
+.brand:hover,
+.brand:focus,
+.brand:visited,
+.link:hover,
+.link:focus,
+.link:visited {
+	color: whitesmoke;
+	text-decoration: none;
+}
+
+.cartLink {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	color: whitesmoke;
+	text-decoration: none;
+}
+
+.cartLink:hover,
+.cartLink:focus,
+.cartLink:visited {
+	color: whitesmoke;
+	text-decoration: none;
+}
+
+.cartIcon {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+.badge {
+	position: absolute;
+	top: -0.35rem;
+	right: -0.5rem;
+	background: #c31818;
+	color: #fff;
+	border-radius: 999px;
+	font-size: 0.7rem;
+	font-weight: 700;
+	min-width: 1.1rem;
+	height: 1.1rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 0.2rem;
+}
+
+.logoutBtn {
+	border: 1px solid whitesmoke;
+	border-radius: var(--radius-sm);
+	padding: 0.4rem 0.85rem;
+	background: transparent;
+	color: whitesmoke;
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.logoutBtn:hover {
+	background: rgba(255, 255, 255, 0.15);
+}
