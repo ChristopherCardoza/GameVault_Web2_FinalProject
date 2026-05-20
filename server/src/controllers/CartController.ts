@@ -97,7 +97,7 @@ export default class CartController {
 			const urlParts = req.getURL().pathname.split("/");
 			const gameId = parseInt(urlParts[urlParts.length - 1]);
 
-			await CartItem.add(this.sql, userId, gameId);
+			await CartItem.remove(this.sql, userId, gameId);
 			res.send({
 				statusCode: StatusCode.OK,
 				message: "Game removed from cart successfully",

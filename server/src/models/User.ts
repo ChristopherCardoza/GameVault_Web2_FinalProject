@@ -1,7 +1,7 @@
 import postgres from "postgres";
 
 export interface UserProps {
-	id: string;
+	id?: number;
 	username: string;
 	password?: string;
 	role: string;

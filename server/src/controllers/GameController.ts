@@ -37,11 +37,33 @@ export default class GameController {
 	};
 
 	addGame = async (req: Request, res: Response) => {
-		//TODO Here implement logic to add a new game (ADMIN ONLY)
-		res.send({
-			statusCode: StatusCode.OK,
-			message: "Add game logic here",
-		});
+		try {
+			if (
+				req.session?.data?.role !== "manager" &&
+				req.session?.data?.role !== "admin"
+			) {
+				res.send({
+					statusCode: StatusCode.Forbidden,
+					message: "Only managers/admins can add games.",
+				});
+				return;
+			}
+
+			const body = req.body as any;
+
+			const newGame = await Game.create(this.sql, body);
+
+			res.send({
+				statusCode: StatusCode.Created,
+				message: "Game added successfully",
+				payload: newGame.props,
+			});
+		} catch (error) {
+			res.send({
+				statusCode: StatusCode.InternalServerError,
+				message: "Error adding game",
+			});
+		}
 	};
 
 	getGame = async (req: Request, res: Response) => {
@@ -70,18 +92,78 @@ export default class GameController {
 	};
 
 	updateGame = async (req: Request, res: Response) => {
-		//TODO Here implement logic to update a game by id (ADMIN ONLY) - These remaining need to be done with authenticatoin which is not set up yet
-		res.send({
-			statusCode: StatusCode.OK,
-			message: "Update game logic here",
-		});
+		try {
+			if (
+				req.session?.data?.role !== "manager" &&
+				req.session?.data?.role !== "admin"
+			) {
+				res.send({
+					statusCode: StatusCode.Forbidden,
+					message: "Only managers can update games.",
+				});
+				return;
+			}
+
+			const urlParts = req.getURL().pathname.split("/");
+			const id = parseInt(urlParts[urlParts.length - 1]);
+			const body = req.body as any;
+
+			const updatedGame = await Game.update(this.sql, id, body);
+
+			if (!updatedGame) {
+				res.send({
+					statusCode: StatusCode.NotFound,
+					message: "Game not found",
+				});
+				return;
+			}
+			res.send({
+				statusCode: StatusCode.OK,
+				message: "Game updated successfully",
+				payload: updatedGame.props,
+			});
+		} catch (error) {
+			res.send({
+				statusCode: StatusCode.InternalServerError,
+				message: "Error updating game",
+			});
+		}
 	};
 
 	deleteGame = async (req: Request, res: Response) => {
-		//TODO Here implement logic to delete a game by id (ADMIN ONLY)
-		res.send({
-			statusCode: StatusCode.OK,
-			message: "Delete game logic here",
-		});
+		try {
+			if (
+				req.session?.data?.role !== "manager" &&
+				req.session?.data?.role !== "admin"
+			) {
+				res.send({
+					statusCode: StatusCode.Forbidden,
+					message: "Only managers can delete games.",
+				});
+				return;
+			}
+
+			const urlParts = req.getURL().pathname.split("/");
+			const id = parseInt(urlParts[urlParts.length - 1]);
+
+			const success = await Game.delete(this.sql, id);
+
+			if (!success) {
+				res.send({
+					statusCode: StatusCode.NotFound,
+					message: "Game not found",
+				});
+				return;
+			}
+			res.send({
+				statusCode: StatusCode.OK,
+				message: "Game deleted successfully",
+			});
+		} catch (error) {
+			res.send({
+				statusCode: StatusCode.InternalServerError,
+				message: "Error deleting game",
+			});
+		}
 	};
 }

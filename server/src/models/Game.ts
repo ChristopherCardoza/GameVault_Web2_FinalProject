@@ -58,7 +58,31 @@ export default class Game {
 		return rows.map((row) => new Game(sql, row as GameProps));
 	}
 
-	//async update(updateProps: Partial<GameProps>) {}
+	static async update(
+		sql: postgres.Sql<any>,
+		id: number,
+		props: GameProps,
+	): Promise<Game | null> {
+		const rows = await sql`
+			UPDATE games SET
+				title = ${props.title},
+				description = ${props.description},
+				price = ${props.price},
+				release_date = ${props.release_date || null},
+				genre = ${props.genre || null},
+				quantity = ${props.quantity || 0},
+				publisher = ${props.publisher || null},
+				image_url = ${props.image_url || null}
+			WHERE id = ${id}
+			RETURNING *;
+		`;
 
-	//async delete() {}
+		if (rows.length === 0) return null;
+		return new Game(sql, rows[0] as GameProps);
+	}
+
+	static async delete(sql: postgres.Sql<any>, id: number): Promise<boolean> {
+		const result = await sql`DELETE FROM games WHERE id = ${id}`;
+		return result.count > 0;
+	}
 }

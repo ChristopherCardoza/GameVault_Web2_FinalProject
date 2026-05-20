@@ -36,6 +36,7 @@ export default class AuthController {
 			}
 
 			req.session.data.userId = newUser.props.id;
+			req.session.data.role = newUser.props.role;
 			res.setCookie(new Cookie("session_id", req.session.id));
 
 			res.send({
@@ -69,6 +70,7 @@ export default class AuthController {
 			}
 
 			req.session.data.userId = user.props.id;
+			req.session.data.role = user.props.role;
 			res.setCookie(new Cookie("session_id", req.session.id));
 
 			res.send({
