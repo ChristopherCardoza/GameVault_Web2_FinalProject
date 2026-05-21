@@ -5,6 +5,12 @@ export interface HttpResponse {
 	body: any;
 }
 
+let cookieJar = "";
+
+export const clearCookies = () => {
+	cookieJar = "";
+};
+
 export const makeHttpRequest = async (
 	method: string,
 	path: string,
@@ -18,12 +24,17 @@ export const makeHttpRequest = async (
 		headers: {
 			"Content-Type": "application/json",
 			"Content-Length": Buffer.byteLength(JSON.stringify(data)),
+			Cookie: cookieJar,
 		},
 	};
 
 	return new Promise((resolve, reject) => {
 		let body = "";
 		const request = http.request(options, (response: IncomingMessage) => {
+			if (response.headers["set-cookie"]) {
+				cookieJar = response.headers["set-cookie"][0].split(";")[0];
+			}
+
 			response.on("data", (chunk) => {
 				body += chunk;
 			});

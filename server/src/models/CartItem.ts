@@ -33,28 +33,22 @@ export default class CartItem {
 		gameId: number,
 		amountToAdd: number = 1,
 	): Promise<boolean> {
-		try {
-			const gameCheck =
-				await sql`SELECT quantity FROM games WHERE id = ${gameId}`;
-			if (gameCheck.length === 0) return false;
-			const totalStock = gameCheck[0].quantity;
+		const gameCheck =
+			await sql`SELECT quantity FROM games WHERE id = ${gameId}`;
+		if (gameCheck.length === 0) return false;
+		const totalStock = gameCheck[0].quantity;
 
-			const cartCheck =
-				await sql`SELECT COUNT(*) as count FROM cart_items WHERE user_id = ${userId} AND game_id = ${gameId}`;
-			const currentlyInCart = parseInt(cartCheck[0].count);
+		const cartCheck =
+			await sql`SELECT COUNT(*) as count FROM cart_items WHERE user_id = ${userId} AND game_id = ${gameId}`;
+		const currentlyInCart = parseInt(cartCheck[0].count);
 
-			if (currentlyInCart + amountToAdd > totalStock) {
-				throw new Error("NOT_ENOUGH_STOCK");
-			}
-
-			for (let i = 0; i < amountToAdd; i++) {
-				await sql`INSERT INTO cart_items (user_id, game_id) VALUES (${userId}, ${gameId})`;
-			}
-			return true;
-		} catch (error) {
-			console.error("Error adding to cart:", error);
-			return false;
+		if (currentlyInCart + amountToAdd > totalStock) {
+			throw new Error("NOT_ENOUGH_STOCK");
 		}
+		for (let i = 0; i < amountToAdd; i++) {
+			await sql`INSERT INTO cart_items (user_id, game_id) VALUES (${userId}, ${gameId})`;
+		}
+		return true;
 	}
 
 	static async remove(

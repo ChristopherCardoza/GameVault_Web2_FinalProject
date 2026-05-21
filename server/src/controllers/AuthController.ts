@@ -14,7 +14,7 @@ export default class AuthController {
 
 	registerRoutes(router: Router) {
 		router.get("/profile/purchases", this.getPurchases);
-		router.get("/register", this.register);
+		router.post("/register", this.register);
 		router.post("/login", this.login);
 		router.post("/logout", this.logout);
 	}
