@@ -43,4 +43,15 @@ export default class User {
 		if (rows.length === 0) return null;
 		return new User(sql, rows[0] as UserProps);
 	}
+
+	static async getPurchasedGames(sql: postgres.Sql<any>, userId: number) {
+		const rows = await sql`
+            SELECT p.purchase_date, p.purchased_price, g.title, g.image_url, g.id as game_id
+            FROM purchased_games p
+            JOIN games g ON p.game_id = g.id
+            WHERE p.user_id = ${userId}
+            ORDER BY p.purchase_date DESC
+        `;
+		return rows;
+	}
 }

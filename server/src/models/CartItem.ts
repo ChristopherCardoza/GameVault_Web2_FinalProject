@@ -31,19 +31,26 @@ export default class CartItem {
 		sql: postgres.Sql<any>,
 		userId: number,
 		gameId: number,
+		amountToAdd: number = 1,
 	): Promise<boolean> {
 		try {
 			const gameCheck =
-				await sql`SELECT id FROM games WHERE id = ${gameId}`;
+				await sql`SELECT quantity FROM games WHERE id = ${gameId}`;
 			if (gameCheck.length === 0) return false;
+			const totalStock = gameCheck[0].quantity;
 
 			const cartCheck =
-				await sql`SELECT id FROM cart_items WHERE user_id = ${userId} AND game_id = ${gameId}`;
-			if (cartCheck.length > 0) return false;
+				await sql`SELECT COUNT(*) as count FROM cart_items WHERE user_id = ${userId} AND game_id = ${gameId}`;
+			const currentlyInCart = parseInt(cartCheck[0].count);
 
-			const result =
+			if (currentlyInCart + amountToAdd > totalStock) {
+				throw new Error("NOT_ENOUGH_STOCK");
+			}
+
+			for (let i = 0; i < amountToAdd; i++) {
 				await sql`INSERT INTO cart_items (user_id, game_id) VALUES (${userId}, ${gameId})`;
-			return result.count > 0;
+			}
+			return true;
 		} catch (error) {
 			console.error("Error adding to cart:", error);
 			return false;
@@ -57,9 +64,9 @@ export default class CartItem {
 	): Promise<boolean> {
 		try {
 			const result = await sql`
-			DELETE FROM cart_items 
-			WHERE game_id = ${gameId} AND user_id = ${userId}
-		`;
+                DELETE FROM cart_items 
+                WHERE game_id = ${gameId} AND user_id = ${userId}
+            `;
 			return result.count > 0;
 		} catch (error) {
 			console.error("Error removing from cart:", error);
@@ -83,8 +90,19 @@ export default class CartItem {
                 JOIN games g ON c.game_id = g.id
                 WHERE c.user_id = ${userId}
             `;
-
 			if (insertResult.count === 0) return false;
+
+			await sql`
+                UPDATE games 
+                SET quantity = games.quantity - cart_counts.qty
+                FROM (
+                    SELECT game_id, COUNT(*) as qty 
+                    FROM cart_items 
+                    WHERE user_id = ${userId} 
+                    GROUP BY game_id
+                ) AS cart_counts
+                WHERE games.id = cart_counts.game_id
+            `;
 
 			const deleteResult =
 				await sql`DELETE FROM cart_items WHERE user_id = ${userId}`;

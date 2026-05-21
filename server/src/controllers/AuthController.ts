@@ -13,6 +13,7 @@ export default class AuthController {
 	}
 
 	registerRoutes(router: Router) {
+		router.get("/profile/purchases", this.getPurchases);
 		router.get("/register", this.register);
 		router.post("/login", this.login);
 		router.post("/logout", this.logout);
@@ -21,6 +22,15 @@ export default class AuthController {
 	register = async (req: Request, res: Response) => {
 		try {
 			const body = req.body as any;
+
+			if (!body.username || !body.password) {
+				res.send({
+					statusCode: StatusCode.BadRequest,
+					message: "Username and password are required.",
+				});
+				return;
+			}
+
 			const newUser = await User.register(
 				this.sql,
 				body.username,
@@ -55,6 +65,15 @@ export default class AuthController {
 	login = async (req: Request, res: Response) => {
 		try {
 			const body = req.body as any;
+
+			if (!body.username || !body.password) {
+				res.send({
+					statusCode: StatusCode.BadRequest,
+					message: "Username and password are required.",
+				});
+				return;
+			}
+
 			const user = await User.login(
 				this.sql,
 				body.username,
@@ -95,4 +114,27 @@ export default class AuthController {
 			message: "Logged out successfully",
 		});
 	};
+
+	getPurchases = async (req: Request, res: Response) => {	
+		try {
+			const userId = req.session?.data?.userId;
+
+			if (!userId) {
+                res.send({ statusCode: StatusCode.Unauthorized, message: "You must be logged in." });
+                return;
+            }
+
+			const library = await User.getPurchasedGames(this.sql, userId);
+			res.send({
+                statusCode: StatusCode.OK,
+                message: "Library retrieved",
+                payload: library
+            });
+		} catch (error) {
+			res.send({
+				statusCode: StatusCode.InternalServerError,
+				message: "Error occurred while retrieving purchases",
+			});
+		}
+	}
 }

@@ -18,15 +18,55 @@ export default class ReviewController {
 
 	addReview = async (req: Request, res: Response) => {
 		try {
+			const userId = req.session?.data?.userId;
+			if (!userId) {
+				res.send({
+					statusCode: StatusCode.Unauthorized,
+					message: "You must log in to leave a review.",
+				});
+				return;
+			}
+
 			const urlParts = req.getURL().pathname.split("/");
 			const gameId = parseInt(urlParts[2]);
 			const body = req.body as { rating: number; comment: string };
-			const fakeUserId = 1; //TEMP UNTIL AUTHENTICATION IS SET UP
 
-			//TODO once auth is set up check to see if user actually has purchased the game, and doesnt have a review for it
+			if (body.rating < 1 || body.rating > 5) {
+				res.send({
+					statusCode: StatusCode.BadRequest,
+					message: "Rating must be between 1 and 5.",
+				});
+				return;
+			}
+
+			const ownsGame = await Review.hasPurchased(
+				this.sql,
+				userId,
+				gameId,
+			);
+			if (!ownsGame) {
+				res.send({
+					statusCode: StatusCode.Forbidden,
+					message: "You can only review games you have purchased!",
+				});
+				return;
+			}
+
+			const alreadyReviewed = await Review.hasReviewed(
+				this.sql,
+				userId,
+				gameId,
+			);
+			if (alreadyReviewed) {
+				res.send({
+					statusCode: StatusCode.BadRequest,
+					message: "You have already reviewed this game.",
+				});
+				return;
+			}
 
 			const newReview = await Review.create(this.sql, {
-				user_id: fakeUserId,
+				user_id: userId,
 				game_id: gameId,
 				rating: body.rating,
 				comment: body.comment,
@@ -47,14 +87,31 @@ export default class ReviewController {
 
 	deleteReview = async (req: Request, res: Response) => {
 		try {
+			const userId = req.session?.data?.userId;
+			const role = req.session?.data?.role;
+			if (!userId) {
+				res.send({
+					statusCode: StatusCode.Unauthorized,
+					message: "You must be logged in.",
+				});
+				return;
+			}
+
 			const urlParts = req.getURL().pathname.split("/");
 			const reviewId = parseInt(urlParts[4]);
 
-			const success = await Review.delete(this.sql, reviewId);
-			if (!success) {
+			const isAdmin = role === "admin" || role === "manager";
+
+			const result = await this.sql`
+                DELETE FROM reviews 
+                WHERE id = ${reviewId} ${isAdmin ? this.sql`` : this.sql`AND user_id = ${userId}`}
+            `;
+
+			if (result.count === 0) {
 				res.send({
 					statusCode: StatusCode.NotFound,
-					message: "Review not found",
+					message:
+						"Review not found, or you do not have permission to delete it.",
 				});
 				return;
 			}

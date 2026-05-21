@@ -49,4 +49,28 @@ export default class Review {
 		const result = await sql`DELETE FROM reviews WHERE id = ${reviewId}`;
 		return result.count > 0;
 	}
+
+	static async hasPurchased(
+		sql: postgres.Sql<any>,
+		userId: number,
+		gameId: number,
+	): Promise<boolean> {
+		const rows = await sql`
+            SELECT id FROM purchased_games 
+            WHERE user_id = ${userId} AND game_id = ${gameId} LIMIT 1
+        `;
+		return rows.length > 0;
+	}
+
+	static async hasReviewed(
+		sql: postgres.Sql<any>,
+		userId: number,
+		gameId: number,
+	): Promise<boolean> {
+		const rows = await sql`
+            SELECT id FROM reviews 
+            WHERE user_id = ${userId} AND game_id = ${gameId} LIMIT 1
+        `;
+		return rows.length > 0;
+	}
 }

@@ -76,12 +76,24 @@ export default class CartController {
 			const urlParts = req.getURL().pathname.split("/");
 			const gameId = parseInt(urlParts[urlParts.length - 1]);
 
-			await CartItem.add(this.sql, userId, gameId);
+			const body = req.body as any;
+			const amountToAdd = body?.quantity ? parseInt(body.quantity) : 1;
+
+			await CartItem.add(this.sql, userId, gameId, amountToAdd);
+
 			res.send({
 				statusCode: StatusCode.OK,
 				message: "Game added to cart successfully",
 			});
 		} catch (error) {
+			if ((error as Error).message === "NOT_ENOUGH_STOCK") {
+				res.send({
+					statusCode: StatusCode.BadRequest,
+					message: "Not enough copies in stock!",
+				});
+				return;
+			}
+
 			res.send({
 				statusCode: StatusCode.InternalServerError,
 				message: "Error occurred while adding to cart",

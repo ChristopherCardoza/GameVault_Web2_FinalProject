@@ -66,17 +66,6 @@ export default class Server {
 		this.gameController.registerRoutes(this.router);
 		this.cartController.registerRoutes(this.router);
 		this.reviewController.registerRoutes(this.router);
-
-		this.router.get("/", (req: Request, res: Response) => {
-			res.send({
-				statusCode: StatusCode.OK,
-				message: "Homepage!",
-
-				payload: {
-					title: "My App",
-				},
-			});
-		});
 	}
 
 	/**
