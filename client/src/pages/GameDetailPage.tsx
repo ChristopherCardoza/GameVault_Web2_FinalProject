@@ -1,13 +1,14 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import Button from "../components/ui/Button";
+import { apiGet, apiPostAction } from "../api/client";
+import { mapApiGameToClient, type ApiGameRow } from "../api/games";
+import { useAuth } from "../auth/AuthContext";
 import QuantitySelector from "../components/games/QuantitySelector";
 import ReviewList from "../components/reviews/ReviewList";
+import Button from "../components/ui/Button";
 import { getReviewsByGameId } from "../data/placeholders";
-import styles from "./GameDetailPage.module.css";
-import { apiGet } from "../api/client";
-import { mapApiGameToClient, type ApiGameRow } from "../api/games";
 import type { Game } from "../types";
+import styles from "./GameDetailPage.module.css";
 
 /**
  * Game detail view with embedded scrollable reviews at the bottom.
@@ -15,6 +16,7 @@ import type { Game } from "../types";
 export default function GameDetailPage() {
 	const { id } = useParams<{ id: string }>();
 	const gameId = Number(id);
+	const { isAuthenticated } = useAuth();
 
 	const [game, setGame] = useState<Game | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -41,6 +43,22 @@ export default function GameDetailPage() {
 			setGame(mapApiGameToClient(result.data));
 		})();
 	}, [id, gameId]);
+
+	const handleAddToCart = useCallback(async () => {
+		if (!game) return;
+		if (!isAuthenticated) {
+			alert("Please log in to add items to your cart.");
+			return;
+		}
+		const result = await apiPostAction(`/cart/${game.id}`, {
+			quantity: String(quantity),
+		});
+		if (!result.ok) {
+			alert(result.message);
+			return;
+		}
+		alert(`Added ${quantity} × ${game.title} to cart.`);
+	}, [game, isAuthenticated, quantity]);
 
 	if (!id || !Number.isFinite(gameId)) {
 		return (
@@ -69,13 +87,6 @@ export default function GameDetailPage() {
 
 	const stock = game.quantity;
 	const maxQuantity = Math.max(1, Math.min(stock, 99));
-
-	const handleAddToCart = () => {
-		// TODO: POST /cart/:id with session when API is wired
-		alert(
-			`Added ${quantity} × ${game.title} to cart (game id: ${game.id})`,
-		);
-	};
 
 	return (
 		<div className={styles.page}>
