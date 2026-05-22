@@ -19,6 +19,7 @@ export default function HomePage() {
 	const [showAddForm, setShowAddForm] = useState(false);
 	const [addSubmitting, setAddSubmitting] = useState(false);
 	const [addError, setAddError] = useState<string | null>(null);
+	const [cartMessage, setCartMessage] = useState<string | null>(null);
 
 	const isAdmin = user?.role === "admin";
 
@@ -40,12 +41,20 @@ export default function HomePage() {
 				alert("Please log in to add items to your cart.");
 				return;
 			}
+			const game = games.find((g) => g.id === id);
 			const result = await apiPostAction(`/cart/${id}`, {
 				quantity: "1",
 			});
 			if (!result.ok) {
+				setCartMessage(null);
 				alert(result.message);
+				return;
 			}
+			setCartMessage(
+				game
+					? `Added ${game.title} to your cart.`
+					: "Added to your cart.",
+			);
 		},
 		[isAuthenticated],
 	);
@@ -82,6 +91,7 @@ export default function HomePage() {
 	return (
 		<>
 			<h1>Browse games</h1>
+			{cartMessage && <p role="status">{cartMessage}</p>}
 
 			{showAddForm && (
 				<AddGameForm
