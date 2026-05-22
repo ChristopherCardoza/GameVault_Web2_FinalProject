@@ -32,3 +32,9 @@
 	color: #fff;
 	border: 1px solid #a01414;
 }
+
+.success {
+	background: #2e7d32;
+	color: #fff;
+	border: 1px solid #1b5e20;
+}

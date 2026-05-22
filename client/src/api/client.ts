@@ -109,3 +109,29 @@ export async function apiDelete(path: string): Promise<ApiResult<void>> {
 		return { ok: false, message: "Could not reach the server" };
 	}
 }
+
+export async function apiPut<T>(
+	path: string,
+	body: Record<string, string>,
+): Promise<ApiResult<T>> {
+	try {
+		const res = await fetch(`${API_BASE}${path}`, {
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			credentials: "include",
+			body: JSON.stringify(body),
+		});
+
+		const json = (await res.json()) as ApiBody<T>;
+
+		if (!res.ok) {
+			return { ok: false, message: json.message ?? "Request failed" };
+		}
+		if (json.payload === undefined) {
+			return { ok: false, message: json.message ?? "Missing response data" };
+		}
+		return { ok: true, data: json.payload };
+	} catch {
+		return { ok: false, message: "Could not reach the server" };
+	}
+}

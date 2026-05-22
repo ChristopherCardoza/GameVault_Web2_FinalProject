@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import { apiGet, apiPostAction, apiPost, apiDelete } from "../api/client";
+import {
+	apiGet,
+	apiPostAction,
+	apiPost,
+	apiDelete,
+	apiPut,
+} from "../api/client";
 import { mapApiGameToClient, type ApiGameRow } from "../api/games";
 import { useAuth } from "../auth/AuthContext";
 import QuantitySelector from "../components/games/QuantitySelector";
@@ -11,6 +17,21 @@ import styles from "./GameDetailPage.module.css";
 import { mapApiReviewToClient, type ApiReviewRow } from "../api/review";
 import type { Review, PurchasedGame } from "../types";
 import ReviewForm from "../components/reviews/ReviewForm";
+import AddGameForm, {
+	type AddGameFormValues,
+} from "../components/games/AddGameForm";
+
+function gameToFormValues(game: Game): AddGameFormValues {
+	return {
+		title: game.title,
+		description: game.description ?? "",
+		price: String(game.price),
+		quantity: String(game.quantity),
+		...(game.genre ? { genre: game.genre } : {}),
+		...(game.imageUrl ? { image_url: game.imageUrl } : {}),
+		...(game.publisher ? { publisher: game.publisher } : {}),
+	};
+}
 
 /**
  * Game detail view with embedded scrollable reviews at the bottom.
@@ -32,6 +53,10 @@ export default function GameDetailPage() {
 
 	const navigate = useNavigate();
 	const isAdmin = user?.role === "admin";
+
+	const [showEditForm, setShowEditForm] = useState(false);
+	const [editSubmitting, setEditSubmitting] = useState(false);
+	const [editError, setEditError] = useState<string | null>(null);
 
 	const loadReviews = useCallback(async () => {
 		if (!Number.isFinite(gameId)) return;
@@ -109,6 +134,29 @@ export default function GameDetailPage() {
 		navigate("/", { replace: true });
 	};
 
+	const handleEditGame = async (values: AddGameFormValues) => {
+		if (!game) return;
+		setEditError(null);
+		setEditSubmitting(true);
+		const body: Record<string, string> = {
+			title: values.title,
+			description: values.description,
+			price: values.price,
+			quantity: values.quantity,
+		};
+		if (values.genre) body.genre = values.genre;
+		if (values.image_url) body.image_url = values.image_url;
+		if (values.publisher) body.publisher = values.publisher;
+		const result = await apiPut<ApiGameRow>(`/games/${game.id}`, body);
+		setEditSubmitting(false);
+		if (!result.ok) {
+			setEditError(result.message);
+			return;
+		}
+		setGame(mapApiGameToClient(result.data));
+		setShowEditForm(false);
+	};
+
 	if (!id || !Number.isFinite(gameId)) {
 		return (
 			<div className={styles.message}>
@@ -149,134 +197,170 @@ export default function GameDetailPage() {
 				← Back to games
 			</Link>
 
-			<div className={styles.layout}>
-				<div className={styles.media}>
-					<img
-						src={
-							game.imageUrl ??
-							"https://placehold.co/600x400?text=No+Image"
-						}
-						alt=""
-						className={styles.image}
-					/>
-				</div>
+			{isAdmin && showEditForm && (
+				<AddGameForm
+					heading="Edit game"
+					submitLabel="Save changes"
+					initialValues={gameToFormValues(game)}
+					onCancel={() => {
+						setShowEditForm(false);
+						setEditError(null);
+					}}
+					onSubmit={handleEditGame}
+					submitting={editSubmitting}
+					error={editError}
+				/>
+			)}
 
-				<div className={styles.info}>
-					<h1 className={styles.title}>{game.title}</h1>
+			{!(isAdmin && showEditForm) && (
+				<>
+					<div className={styles.layout}>
+						<div className={styles.media}>
+							<img
+								src={
+									game.imageUrl ??
+									"https://placehold.co/600x400?text=No+Image"
+								}
+								alt=""
+								className={styles.image}
+							/>
+						</div>
 
-					<p className={styles.price}>${game.price.toFixed(2)}</p>
+						<div className={styles.info}>
+							<h1 className={styles.title}>{game.title}</h1>
 
-					<dl className={styles.meta}>
-						{game.genre && (
-							<>
-								<dt>Genre</dt>
-								<dd>{game.genre}</dd>
-							</>
-						)}
-						{game.publisher && (
-							<>
-								<dt>Publisher</dt>
-								<dd>{game.publisher}</dd>
-							</>
-						)}
-						{game.releaseDate && (
-							<>
-								<dt>Release</dt>
-								<dd>
-									{new Date(
-										game.releaseDate,
-									).toLocaleDateString()}
-								</dd>
-							</>
-						)}
-						<dt>In stock</dt>
-						<dd>{stock > 0 ? stock : "Out of stock"}</dd>
-					</dl>
+							<p className={styles.price}>
+								${game.price.toFixed(2)}
+							</p>
 
-					{game.description && (
-						<section className={styles.description}>
-							<h2 className={styles.sectionTitle}>Description</h2>
-							<p>{game.description}</p>
-						</section>
-					)}
+							<dl className={styles.meta}>
+								{game.genre && (
+									<>
+										<dt>Genre</dt>
+										<dd>{game.genre}</dd>
+									</>
+								)}
+								{game.publisher && (
+									<>
+										<dt>Publisher</dt>
+										<dd>{game.publisher}</dd>
+									</>
+								)}
+								{game.releaseDate && (
+									<>
+										<dt>Release</dt>
+										<dd>
+											{new Date(
+												game.releaseDate,
+											).toLocaleDateString()}
+										</dd>
+									</>
+								)}
+								<dt>In stock</dt>
+								<dd>{stock > 0 ? stock : "Out of stock"}</dd>
+							</dl>
 
-					<div className={styles.actions}>
-						<QuantitySelector
-							value={Math.min(quantity, maxQuantity)}
-							min={1}
-							max={maxQuantity}
-							onChange={setQuantity}
-						/>
+							{game.description && (
+								<section className={styles.description}>
+									<h2 className={styles.sectionTitle}>
+										Description
+									</h2>
+									<p>{game.description}</p>
+								</section>
+							)}
 
-						<Button
-							type="button"
-							onClick={() => {
-								void handleAddToCart();
-							}}
-							disabled={stock <= 0}
-						>
-							Add to cart
-						</Button>
+							<div className={styles.actions}>
+								<QuantitySelector
+									value={Math.min(quantity, maxQuantity)}
+									min={1}
+									max={maxQuantity}
+									onChange={setQuantity}
+								/>
 
-						{isAdmin && (
-							<Button
-								type="button"
-								variant="danger"
-								onClick={() => void handleDeleteGame()}
-							>
-								Delete game
-							</Button>
-						)}
+								<Button
+									type="button"
+									onClick={() => {
+										void handleAddToCart();
+									}}
+									disabled={stock <= 0}
+								>
+									Add to cart
+								</Button>
+
+								{isAdmin && !showEditForm && (
+									<Button
+										type="button"
+										variant="success"
+										onClick={() => setShowEditForm(true)}
+									>
+										Edit game
+									</Button>
+								)}
+
+								{isAdmin && (
+									<Button
+										type="button"
+										variant="danger"
+										onClick={() => void handleDeleteGame()}
+									>
+										Delete game
+									</Button>
+								)}
+							</div>
+						</div>
 					</div>
-				</div>
-			</div>
 
-			<section
-				id="reviews"
-				className={styles.reviewsSection}
-				aria-labelledby="reviews-heading"
-			>
-				<h2 id="reviews-heading" className={styles.sectionTitle}>
-					Reviews ({reviews.length})
-				</h2>
-				{canWriteReview && (
-					<ReviewForm
-						submitting={reviewSubmitting}
-						error={reviewError}
-						onSubmit={async (rating, comment) => {
-							setReviewError(null);
-							setReviewSubmitting(true);
-							const result = await apiPost<ApiReviewRow>(
-								`/games/${gameId}/reviews`,
-								{ rating: String(rating), comment },
-							);
-							setReviewSubmitting(false);
-							if (!result.ok) {
-								setReviewError(result.message);
-								return;
-							}
-							await loadReviews();
-						}}
-					/>
-				)}
+					<section
+						id="reviews"
+						className={styles.reviewsSection}
+						aria-labelledby="reviews-heading"
+					>
+						<h2
+							id="reviews-heading"
+							className={styles.sectionTitle}
+						>
+							Reviews ({reviews.length})
+						</h2>
+						{canWriteReview && (
+							<ReviewForm
+								submitting={reviewSubmitting}
+								error={reviewError}
+								onSubmit={async (rating, comment) => {
+									setReviewError(null);
+									setReviewSubmitting(true);
+									const result = await apiPost<ApiReviewRow>(
+										`/games/${gameId}/reviews`,
+										{ rating: String(rating), comment },
+									);
+									setReviewSubmitting(false);
+									if (!result.ok) {
+										setReviewError(result.message);
+										return;
+									}
+									await loadReviews();
+								}}
+							/>
+						)}
 
-				{isAuthenticated && ownsGame && alreadyReviewed && (
-					<p>You have already reviewed this game.</p>
-				)}
+						{isAuthenticated && ownsGame && alreadyReviewed && (
+							<p>You have already reviewed this game.</p>
+						)}
 
-				{isAuthenticated && !ownsGame && (
-					<p>Purchase this game to leave a review.</p>
-				)}
+						{isAuthenticated && !ownsGame && (
+							<p>Purchase this game to leave a review.</p>
+						)}
 
-				{!isAuthenticated && (
-					<p>
-						<Link to="/login">Log in</Link> to leave a review after
-						purchase.
-					</p>
-				)}
+						{!isAuthenticated && (
+							<p>
+								<Link to="/login">Log in</Link> to leave a
+								review after purchase.
+							</p>
+						)}
 
-				<ReviewList reviews={reviews} />
-			</section>
+						<ReviewList reviews={reviews} />
+					</section>
+				</>
+			)}
 		</div>
 	);
 }

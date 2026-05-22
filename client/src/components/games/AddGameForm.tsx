@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, useEffect } from "react";
 
 import Button from "../ui/Button";
 import styles from "./AddGameForm.module.css";
@@ -19,6 +19,9 @@ export interface AddGameFormProps {
 	onCancel?: () => void;
 	submitting?: boolean;
 	error?: string | null;
+	initialValues?: AddGameFormValues;
+	heading?: string;
+	submitLabel?: string;
 }
 
 /**
@@ -29,14 +32,30 @@ export default function AddGameForm({
 	onCancel,
 	submitting = false,
 	error = null,
+	initialValues,
+	heading = "Add a new game",
+	submitLabel = "Add game",
 }: AddGameFormProps) {
-	const [title, setTitle] = useState("");
-	const [description, setDescription] = useState("");
-	const [price, setPrice] = useState("");
-	const [quantity, setQuantity] = useState("");
-	const [genre, setGenre] = useState("");
-	const [imageUrl, setImageUrl] = useState("");
-	const [publisher, setPublisher] = useState("");
+	const [title, setTitle] = useState(initialValues?.title ?? "");
+	const [description, setDescription] = useState(
+		initialValues?.description ?? "",
+	);
+	const [price, setPrice] = useState(initialValues?.price ?? "");
+	const [quantity, setQuantity] = useState(initialValues?.quantity ?? "");
+	const [genre, setGenre] = useState(initialValues?.genre ?? "");
+	const [imageUrl, setImageUrl] = useState(initialValues?.image_url ?? "");
+	const [publisher, setPublisher] = useState(initialValues?.publisher ?? "");
+
+	useEffect(() => {
+		if (!initialValues) return;
+		setTitle(initialValues.title);
+		setDescription(initialValues.description);
+		setPrice(initialValues.price);
+		setQuantity(initialValues.quantity);
+		setGenre(initialValues.genre ?? "");
+		setImageUrl(initialValues.image_url ?? "");
+		setPublisher(initialValues.publisher ?? "");
+	}, [initialValues]);
 
 	const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
@@ -60,7 +79,7 @@ export default function AddGameForm({
 
 	return (
 		<form className={styles.form} onSubmit={handleSubmit}>
-			<h3 className={styles.heading}>Add a new game</h3>
+			<h3 className={styles.heading}>{heading}</h3>
 
 			{error && (
 				<p className={styles.error} role="alert">
@@ -193,7 +212,7 @@ export default function AddGameForm({
 					</Button>
 				)}
 				<Button type="submit" disabled={submitting}>
-					{submitting ? "Adding…" : "Add game"}
+					{submitting ? "Saving.." : submitLabel}
 				</Button>
 			</div>
 		</form>
