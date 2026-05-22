@@ -1,12 +1,13 @@
 import type { Game } from "../../types";
 import GameCard, { type GameCardProps } from "./GameCard";
 import styles from "./GameGrid.module.css";
+import type { ReactNode } from "react";
 
 export interface GameGridProps {
 	games: Game[];
 	emptyMessage?: string;
-	/** Props applied to every GameCard (e.g. showAddToCart, onAddToCart). */
 	cardProps?: Omit<GameCardProps, "game">;
+	adminSlot?: ReactNode;
 }
 
 /**
@@ -16,13 +17,15 @@ export default function GameGrid({
 	games,
 	emptyMessage = "No games found.",
 	cardProps,
+	adminSlot,
 }: GameGridProps) {
-	if (games.length === 0) {
+	if (games.length === 0 && !adminSlot) {
 		return <p className={styles.empty}>{emptyMessage}</p>;
 	}
 
 	return (
 		<section className={styles.grid} aria-label="Games">
+			{adminSlot}
 			{games.map((game) => (
 				<GameCard key={game.id} game={game} {...cardProps} />
 			))}

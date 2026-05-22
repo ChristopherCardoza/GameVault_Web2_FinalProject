@@ -4,3 +4,7 @@ export { default as GameGrid } from "./GameGrid";
 export type { GameGridProps } from "./GameGrid";
 export { default as QuantitySelector } from "./QuantitySelector";
 export type { QuantitySelectorProps } from "./QuantitySelector";
+export { default as AddGameCard } from "./AddGameCard";
+export type { AddGameCardProps } from "./AddGameCard";
+export { default as AddGameForm } from "./AddGameForm";
+export type { AddGameFormProps, AddGameFormValues } from "./AddGameForm";
