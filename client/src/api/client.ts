@@ -31,7 +31,10 @@ export async function apiPost<T>(
 		}
 
 		if (json.payload === undefined) {
-			return { ok: false, message: json.message ?? "Missing response data" };
+			return {
+				ok: false,
+				message: json.message ?? "Missing response data",
+			};
 		}
 
 		return { ok: true, data: json.payload };
@@ -40,9 +43,7 @@ export async function apiPost<T>(
 	}
 }
 
-export async function apiPostNoPayload(
-	path: string,
-): Promise<ApiResult<void>> {
+export async function apiPostNoPayload(path: string): Promise<ApiResult<void>> {
 	try {
 		const res = await fetch(`${API_BASE}${path}`, {
 			method: "POST",
@@ -62,4 +63,14 @@ export async function apiPostNoPayload(
 	} catch {
 		return { ok: false, message: "Could not reach the server" };
 	}
+}
+
+export async function apiGet<T>(path: string): Promise<ApiResult<T>> {
+	const res = await fetch(`${API_BASE}${path}`, { credentials: "include" });
+	const json = (await res.json()) as ApiBody<T>;
+	if (!res.ok)
+		return { ok: false, message: json.message ?? "Request failed" };
+	if (json.payload === undefined)
+		return { ok: false, message: "Missing response data" };
+	return { ok: true, data: json.payload };
 }
