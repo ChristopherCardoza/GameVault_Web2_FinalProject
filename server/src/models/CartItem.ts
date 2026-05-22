@@ -52,6 +52,9 @@ export default class CartItem {
 			}
 			return true;
 		} catch (error) {
+			if ((error as Error).message === "NOT_ENOUGH_STOCK") {
+				throw error;
+			}
 			console.error("Error adding to cart:", error);
 			return false;
 		}

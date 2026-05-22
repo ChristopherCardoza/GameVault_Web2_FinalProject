@@ -11,7 +11,7 @@ describe("GameVault HTTP operations", () => {
 
 	const server = new Server({
 		host: "localhost",
-		port: 3000,
+		port: 3001,
 		sql,
 	});
 
