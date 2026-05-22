@@ -9,33 +9,47 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 import "./App.css";
 
+import { AuthProvider, useAuth } from "./auth/AuthContext";
 import NavBar from "./components/nav/NavBar";
 import GameDetailPage from "./pages/GameDetailPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
+
+function AppRoutes() {
+	const { isAuthenticated, logout } = useAuth();
+
+	return (
+		<div className="container">
+			<NavBar
+				isAuthenticated={isAuthenticated}
+				onLogout={() => {
+					void logout();
+				}}
+			/>
+			<article>
+				<Routes>
+					<Route path="/" element={<HomePage />} />
+					<Route path="/login" element={<LoginPage />} />
+					<Route path="/signup" element={<SignupPage />} />
+					<Route path="/games/:id" element={<GameDetailPage />} />
+				</Routes>
+			</article>
+		</div>
+	);
+}
+
 function App() {
 	return (
-		<>
+		<AuthProvider>
 			<Router
 				future={{
 					v7_startTransition: true,
 				}}
 			>
-				<div className="container">
-					<NavBar />
-					<article>
-						<Routes>
-							{/*Define application  routes for your application*/}
-							<Route path="/" element={<HomePage />} />
-							<Route path="/login" element={<LoginPage />} />
-							<Route path="/signup" element={<SignupPage />} />
-							<Route path="/games/:id" element={<GameDetailPage />} />
-						</Routes>
-					</article>
-				</div>
+				<AppRoutes />
 			</Router>
-		</>
+		</AuthProvider>
 	);
 }
 
