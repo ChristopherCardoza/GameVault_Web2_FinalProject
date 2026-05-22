@@ -13,6 +13,7 @@ export default class AuthController {
 	}
 
 	registerRoutes(router: Router) {
+		router.get("/profile", this.getProfile);
 		router.get("/profile/purchases", this.getPurchases);
 		router.post("/register", this.register);
 		router.post("/login", this.login);
@@ -115,26 +116,68 @@ export default class AuthController {
 		});
 	};
 
-	getPurchases = async (req: Request, res: Response) => {	
+	getPurchases = async (req: Request, res: Response) => {
 		try {
 			const userId = req.session?.data?.userId;
 
 			if (!userId) {
-                res.send({ statusCode: StatusCode.Unauthorized, message: "You must be logged in." });
-                return;
-            }
+				res.send({
+					statusCode: StatusCode.Unauthorized,
+					message: "You must be logged in.",
+				});
+				return;
+			}
 
 			const library = await User.getPurchasedGames(this.sql, userId);
 			res.send({
-                statusCode: StatusCode.OK,
-                message: "Library retrieved",
-                payload: library
-            });
+				statusCode: StatusCode.OK,
+				message: "Library retrieved",
+				payload: library,
+			});
 		} catch (error) {
 			res.send({
 				statusCode: StatusCode.InternalServerError,
 				message: "Error occurred while retrieving purchases",
 			});
 		}
-	}
+	};
+
+	getProfile = async (req: Request, res: Response) => {
+		try {
+			const userId = req.session?.data?.userId;
+
+			if (!userId) {
+				res.send({
+					statusCode: StatusCode.Unauthorized,
+					message: "You must be logged in.",
+				});
+				return;
+			}
+
+			const user = await User.findById(this.sql, userId);
+
+			if (!user) {
+				res.send({
+					statusCode: StatusCode.Unauthorized,
+					message: "Session invalid.",
+				});
+				return;
+			}
+
+			res.send({
+				statusCode: StatusCode.OK,
+				message: "Profile retrieved",
+				payload: {
+					id: user.props.id,
+					username: user.props.username,
+					role: user.props.role,
+				},
+			});
+		} catch (error) {
+			res.send({
+				statusCode: StatusCode.InternalServerError,
+				message: "Error retrieving profile",
+			});
+		}
+	};
 }

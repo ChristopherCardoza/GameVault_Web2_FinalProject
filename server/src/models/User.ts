@@ -54,4 +54,15 @@ export default class User {
         `;
 		return rows;
 	}
+
+	static async findById(
+		sql: postgres.Sql<any>,
+		id: number,
+	): Promise<User | null> {
+		const rows = await sql`
+    SELECT id, username, role FROM users WHERE id = ${id}
+  `;
+		if (rows.length === 0) return null;
+		return new User(sql, rows[0] as UserProps);
+	}
 }
