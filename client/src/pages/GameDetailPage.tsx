@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import Button from "../components/ui/Button";
 import QuantitySelector from "../components/games/QuantitySelector";
 import ReviewList from "../components/reviews/ReviewList";
-import { getGameById, getReviewsByGameId } from "../data/placeholders";
+import { getReviewsByGameId } from "../data/placeholders";
 import styles from "./GameDetailPage.module.css";
+import { apiGet } from "../api/client";
+import { mapApiGameToClient, type ApiGameRow } from "../api/games";
+import type { Game } from "../types";
 
 /**
  * Game detail view with embedded scrollable reviews at the bottom.
@@ -13,10 +16,31 @@ export default function GameDetailPage() {
 	const { id } = useParams<{ id: string }>();
 	const gameId = Number(id);
 
+	const [game, setGame] = useState<Game | null>(null);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState<string | null>(null);
 	const [quantity, setQuantity] = useState(1);
 
-	const game = Number.isFinite(gameId) ? getGameById(gameId) : undefined;
 	const reviews = Number.isFinite(gameId) ? getReviewsByGameId(gameId) : [];
+
+	useEffect(() => {
+		if (!id || !Number.isFinite(gameId)) {
+			setLoading(false);
+			return;
+		}
+		setLoading(true);
+		setError(null);
+		setGame(null);
+		(async () => {
+			const result = await apiGet<ApiGameRow>(`/games/${gameId}`);
+			setLoading(false);
+			if (!result.ok) {
+				setError(result.message);
+				return;
+			}
+			setGame(mapApiGameToClient(result.data));
+		})();
+	}, [id, gameId]);
 
 	if (!id || !Number.isFinite(gameId)) {
 		return (
@@ -26,11 +50,17 @@ export default function GameDetailPage() {
 			</div>
 		);
 	}
-
-	if (!game) {
+	if (loading) {
 		return (
 			<div className={styles.message}>
-				<p>Game not found.</p>
+				<p>Loading game…</p>
+			</div>
+		);
+	}
+	if (error || !game) {
+		return (
+			<div className={styles.message}>
+				<p>{error ?? "Game not found."}</p>
 				<Link to="/">Back to browse</Link>
 			</div>
 		);
@@ -41,7 +71,9 @@ export default function GameDetailPage() {
 
 	const handleAddToCart = () => {
 		// TODO: POST /cart/:id with session when API is wired
-		alert(`Added ${quantity} × ${game.title} to cart (game id: ${game.id})`);
+		alert(
+			`Added ${quantity} × ${game.title} to cart (game id: ${game.id})`,
+		);
 	};
 
 	return (
@@ -53,7 +85,10 @@ export default function GameDetailPage() {
 			<div className={styles.layout}>
 				<div className={styles.media}>
 					<img
-						src={game.imageUrl ?? "https://placehold.co/600x400?text=No+Image"}
+						src={
+							game.imageUrl ??
+							"https://placehold.co/600x400?text=No+Image"
+						}
 						alt=""
 						className={styles.image}
 					/>
@@ -80,7 +115,11 @@ export default function GameDetailPage() {
 						{game.releaseDate && (
 							<>
 								<dt>Release</dt>
-								<dd>{new Date(game.releaseDate).toLocaleDateString()}</dd>
+								<dd>
+									{new Date(
+										game.releaseDate,
+									).toLocaleDateString()}
+								</dd>
 							</>
 						)}
 						<dt>In stock</dt>
