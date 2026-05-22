@@ -15,6 +15,7 @@ import GameDetailPage from "./pages/GameDetailPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
+import AccountPage from "./pages/AccountPage"
 
 function AppRoutes() {
 	const { isAuthenticated, logout } = useAuth();
@@ -33,6 +34,7 @@ function AppRoutes() {
 					<Route path="/login" element={<LoginPage />} />
 					<Route path="/signup" element={<SignupPage />} />
 					<Route path="/games/:id" element={<GameDetailPage />} />
+					<Route path="/account" element={<AccountPage />} />
 				</Routes>
 			</article>
 		</div>

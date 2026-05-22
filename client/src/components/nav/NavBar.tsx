@@ -56,6 +56,9 @@ function AuthenticatedNav({
 					</span>
 				)}
 			</Link>
+			<Link to="/account" className={styles.link}>
+				Account
+			</Link>
 			<button
 				type="button"
 				className={styles.logoutBtn}

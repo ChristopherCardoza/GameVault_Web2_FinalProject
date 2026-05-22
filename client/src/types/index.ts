@@ -20,3 +20,11 @@ export interface Review {
 	comment?: string;
 	reviewDate: string;
 }
+
+export interface PurchasedGame {
+	game_id: number;
+	title: string;
+	image_url?: string;
+	purchase_date: string;
+	purchased_price: number;
+}
