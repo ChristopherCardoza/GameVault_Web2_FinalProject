@@ -38,7 +38,10 @@ export default class GameController {
 
 	addGame = async (req: Request, res: Response) => {
 		try {
-			if (req.session?.data?.role !== "admin") {
+			if (
+				req.session?.data?.role !== "manager" &&
+				req.session?.data?.role !== "admin"
+			) {
 				res.send({
 					statusCode: StatusCode.Forbidden,
 					message: "Only managers/admins can add games.",
@@ -90,7 +93,10 @@ export default class GameController {
 
 	updateGame = async (req: Request, res: Response) => {
 		try {
-			if (req.session?.data?.role !== "admin") {
+			if (
+				req.session?.data?.role !== "manager" &&
+				req.session?.data?.role !== "admin"
+			) {
 				res.send({
 					statusCode: StatusCode.Forbidden,
 					message: "Only managers can update games.",
@@ -126,7 +132,10 @@ export default class GameController {
 
 	deleteGame = async (req: Request, res: Response) => {
 		try {
-			if (req.session?.data?.role !== "admin") {
+			if (
+				req.session?.data?.role !== "manager" &&
+				req.session?.data?.role !== "admin"
+			) {
 				res.send({
 					statusCode: StatusCode.Forbidden,
 					message: "Only managers can delete games.",

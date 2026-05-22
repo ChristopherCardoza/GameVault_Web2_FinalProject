@@ -20,7 +20,6 @@ export interface Review {
 	comment?: string;
 	reviewDate: string;
 }
-<<<<<<< HEAD
 
 export interface PurchasedGame {
 	game_id: number;
@@ -29,5 +28,3 @@ export interface PurchasedGame {
 	purchase_date: string;
 	purchased_price: number;
 }
-=======
->>>>>>> 66783ebc08ca70c62884703d6c1fe97a59c779ad
