@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -33,11 +34,22 @@ export default function LoginPage() {
 		}
 
 		navigate("/");
+=======
+import type { FormEvent } from "react";
+
+/**
+ * Login page UI only until POST /login is wired.
+ */
+export default function LoginPage() {
+	const handleSubmit = (e: FormEvent) => {
+		e.preventDefault();
+>>>>>>> 66783ebc08ca70c62884703d6c1fe97a59c779ad
 	};
 
 	return (
 		<div>
 			<h1>Log in</h1>
+<<<<<<< HEAD
 			<form onSubmit={handleSubmit}>
 				{error && (
 					<p role="alert" style={{ color: "crimson" }}>
@@ -54,6 +66,14 @@ export default function LoginPage() {
 						autoComplete="username"
 						required
 					/>
+=======
+			<p>Authentication will be connected here later.</p>
+			<form onSubmit={handleSubmit}>
+				<p>
+					<label htmlFor="login-username">Username</label>
+					<br />
+					<input id="login-username" name="username" type="text" />
+>>>>>>> 66783ebc08ca70c62884703d6c1fe97a59c779ad
 				</p>
 				<p>
 					<label htmlFor="login-password">Password</label>
@@ -62,6 +82,7 @@ export default function LoginPage() {
 						id="login-password"
 						name="password"
 						type="password"
+<<<<<<< HEAD
 						autoComplete="current-password"
 						required
 					/>
@@ -73,6 +94,12 @@ export default function LoginPage() {
 			<p>
 				No account? <Link to="/signup">Sign up</Link>
 			</p>
+=======
+					/>
+				</p>
+				<button type="submit">Log in</button>
+			</form>
+>>>>>>> 66783ebc08ca70c62884703d6c1fe97a59c779ad
 		</div>
 	);
 }
