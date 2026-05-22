@@ -1,7 +1,7 @@
 import { IncomingMessage } from "http";
-import Session from '../auth/Session';
-import SessionManager from '../auth/SessionManager';
-import Cookie from '../auth/Cookie';
+import Session from "../auth/Session";
+import SessionManager from "../auth/SessionManager";
+import Cookie from "../auth/Cookie";
 
 /**
  * A class to represent an HTTP request and provide utility methods for parsing
@@ -39,7 +39,9 @@ export default class Request {
 				let body: Record<string, any>;
 
 				try {
-					if (
+					if (!bodyRaw.trim()) {
+						body = {};
+					} else if (
 						this.req.headers["content-type"]?.includes(
 							"x-www-form-urlencoded",
 						)
@@ -117,7 +119,6 @@ export default class Request {
 			: false;
 	};
 
-	
 	/**
 	 * @returns The cookies of the request as a Record type object.
 	 * @example name=Pikachu;type=Electric => [{ name: "name", value: "Pikachu" }, { name: "type", value: "Electric" }]
@@ -129,8 +130,8 @@ export default class Request {
 		const cookies: Cookie[] = [];
 
 		if (cookieHeader) {
-			cookieHeader.split(';').forEach((cookie) => {
-				const [name, value] = cookie.split('=');
+			cookieHeader.split(";").forEach((cookie) => {
+				const [name, value] = cookie.split("=");
 				cookies.push(new Cookie(name.trim(), value.trim()));
 			});
 		}
@@ -143,7 +144,7 @@ export default class Request {
 	};
 
 	getSession = () => {
-		const sessionId = this.findCookie('session_id')?.value;
+		const sessionId = this.findCookie("session_id")?.value;
 		let session: Session | undefined;
 
 		if (sessionId) {
