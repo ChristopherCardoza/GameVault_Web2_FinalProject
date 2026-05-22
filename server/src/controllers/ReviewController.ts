@@ -14,6 +14,7 @@ export default class ReviewController {
 	registerRoutes(router: Router) {
 		router.post("/games/:gameId/reviews", this.addReview);
 		router.del("/games/:gameId/reviews/:reviewId", this.deleteReview);
+		router.get("/games/:gameId/reviews", this.listReviews);
 	}
 
 	addReview = async (req: Request, res: Response) => {
@@ -124,6 +125,23 @@ export default class ReviewController {
 			res.send({
 				statusCode: StatusCode.InternalServerError,
 				message: "Error deleting review",
+			});
+		}
+	};
+
+	listReviews = async (req: Request, res: Response) => {
+		try {
+			const gameId = parseInt(req.getURL().pathname.split("/")[2]);
+			const reviews = await Review.readByGameId(this.sql, gameId);
+			res.send({
+				statusCode: StatusCode.OK,
+				message: "Reviews retrieved",
+				payload: reviews.map((r) => r.props),
+			});
+		} catch (error) {
+			res.send({
+				statusCode: StatusCode.InternalServerError,
+				message: "Error retrieving reviews",
 			});
 		}
 	};

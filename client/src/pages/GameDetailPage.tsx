@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { apiGet, apiPostAction } from "../api/client";
+import { apiGet, apiPostAction, apiPost } from "../api/client";
 import { mapApiGameToClient, type ApiGameRow } from "../api/games";
 import { useAuth } from "../auth/AuthContext";
 import QuantitySelector from "../components/games/QuantitySelector";
 import ReviewList from "../components/reviews/ReviewList";
 import Button from "../components/ui/Button";
-import { getReviewsByGameId } from "../data/placeholders";
 import type { Game } from "../types";
 import styles from "./GameDetailPage.module.css";
+import { mapApiReviewToClient, type ApiReviewRow } from "../api/review";
+import type { Review, PurchasedGame } from "../types";
+import ReviewForm from "../components/reviews/ReviewForm";
 
 /**
  * Game detail view with embedded scrollable reviews at the bottom.
@@ -16,14 +18,25 @@ import styles from "./GameDetailPage.module.css";
 export default function GameDetailPage() {
 	const { id } = useParams<{ id: string }>();
 	const gameId = Number(id);
-	const { isAuthenticated } = useAuth();
+	const { isAuthenticated, user } = useAuth();
 
 	const [game, setGame] = useState<Game | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [quantity, setQuantity] = useState(1);
 
-	const reviews = Number.isFinite(gameId) ? getReviewsByGameId(gameId) : [];
+	const [reviews, setReviews] = useState<Review[]>([]);
+	const [ownsGame, setOwnsGame] = useState(false);
+	const [reviewSubmitting, setReviewSubmitting] = useState(false);
+	const [reviewError, setReviewError] = useState<string | null>(null);
+
+	const loadReviews = useCallback(async () => {
+		if (!Number.isFinite(gameId)) return;
+		const result = await apiGet<ApiReviewRow[]>(`/games/${gameId}/reviews`);
+		if (result.ok) {
+			setReviews(result.data.map(mapApiReviewToClient));
+		}
+	}, [gameId]);
 
 	useEffect(() => {
 		if (!id || !Number.isFinite(gameId)) {
@@ -43,6 +56,26 @@ export default function GameDetailPage() {
 			setGame(mapApiGameToClient(result.data));
 		})();
 	}, [id, gameId]);
+
+	useEffect(() => {
+		if (!Number.isFinite(gameId)) return;
+		void loadReviews();
+	}, [gameId, loadReviews]);
+
+	useEffect(() => {
+		if (!isAuthenticated || !Number.isFinite(gameId)) {
+			setOwnsGame(false);
+			return;
+		}
+		(async () => {
+			const result = await apiGet<PurchasedGame[]>("/profile/purchases");
+			if (result.ok) {
+				setOwnsGame(result.data.some((p) => p.game_id === gameId));
+			} else {
+				setOwnsGame(false);
+			}
+		})();
+	}, [isAuthenticated, gameId]);
 
 	const handleAddToCart = useCallback(async () => {
 		if (!game) return;
@@ -84,6 +117,12 @@ export default function GameDetailPage() {
 			</div>
 		);
 	}
+
+	const alreadyReviewed =
+		isAuthenticated &&
+		user != null &&
+		reviews.some((r) => r.userId === user.id);
+	const canWriteReview = isAuthenticated && ownsGame && !alreadyReviewed;
 
 	const stock = game.quantity;
 	const maxQuantity = Math.max(1, Math.min(stock, 99));
@@ -155,7 +194,9 @@ export default function GameDetailPage() {
 
 						<Button
 							type="button"
-							onClick={handleAddToCart}
+							onClick={() => {
+								void handleAddToCart();
+							}}
 							disabled={stock <= 0}
 						>
 							Add to cart
@@ -172,6 +213,42 @@ export default function GameDetailPage() {
 				<h2 id="reviews-heading" className={styles.sectionTitle}>
 					Reviews ({reviews.length})
 				</h2>
+				{canWriteReview && (
+					<ReviewForm
+						submitting={reviewSubmitting}
+						error={reviewError}
+						onSubmit={async (rating, comment) => {
+							setReviewError(null);
+							setReviewSubmitting(true);
+							const result = await apiPost<ApiReviewRow>(
+								`/games/${gameId}/reviews`,
+								{ rating: String(rating), comment },
+							);
+							setReviewSubmitting(false);
+							if (!result.ok) {
+								setReviewError(result.message);
+								return;
+							}
+							await loadReviews();
+						}}
+					/>
+				)}
+
+				{isAuthenticated && ownsGame && alreadyReviewed && (
+					<p>You have already reviewed this game.</p>
+				)}
+
+				{isAuthenticated && !ownsGame && (
+					<p>Purchase this game to leave a review.</p>
+				)}
+
+				{!isAuthenticated && (
+					<p>
+						<Link to="/login">Log in</Link> to leave a review after
+						purchase.
+					</p>
+				)}
+
 				<ReviewList reviews={reviews} />
 			</section>
 		</div>
