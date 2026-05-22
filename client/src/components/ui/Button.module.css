@@ -26,3 +26,9 @@
 	background: transparent;
 	border: 1px solid var(--color-border);
 }
+
+.danger {
+	background: #c31818;
+	color: #fff;
+	border: 1px solid #a01414;
+}

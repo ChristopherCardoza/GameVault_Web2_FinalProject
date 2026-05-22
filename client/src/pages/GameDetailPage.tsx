@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { apiGet, apiPostAction, apiPost } from "../api/client";
+import { Link, useParams, useNavigate } from "react-router-dom";
+import { apiGet, apiPostAction, apiPost, apiDelete } from "../api/client";
 import { mapApiGameToClient, type ApiGameRow } from "../api/games";
 import { useAuth } from "../auth/AuthContext";
 import QuantitySelector from "../components/games/QuantitySelector";
@@ -29,6 +29,9 @@ export default function GameDetailPage() {
 	const [ownsGame, setOwnsGame] = useState(false);
 	const [reviewSubmitting, setReviewSubmitting] = useState(false);
 	const [reviewError, setReviewError] = useState<string | null>(null);
+
+	const navigate = useNavigate();
+	const isAdmin = user?.role === "admin";
 
 	const loadReviews = useCallback(async () => {
 		if (!Number.isFinite(gameId)) return;
@@ -92,6 +95,19 @@ export default function GameDetailPage() {
 		}
 		alert(`Added ${quantity} × ${game.title} to cart.`);
 	}, [game, isAuthenticated, quantity]);
+
+	const handleDeleteGame = async () => {
+		if (!game) return;
+		if (!window.confirm(`Delete "${game.title}"? This cannot be undone.`)) {
+			return;
+		}
+		const result = await apiDelete(`/games/${game.id}`);
+		if (!result.ok) {
+			alert(result.message);
+			return;
+		}
+		navigate("/", { replace: true });
+	};
 
 	if (!id || !Number.isFinite(gameId)) {
 		return (
@@ -201,6 +217,16 @@ export default function GameDetailPage() {
 						>
 							Add to cart
 						</Button>
+
+						{isAdmin && (
+							<Button
+								type="button"
+								variant="danger"
+								onClick={() => void handleDeleteGame()}
+							>
+								Delete game
+							</Button>
+						)}
 					</div>
 				</div>
 			</div>
