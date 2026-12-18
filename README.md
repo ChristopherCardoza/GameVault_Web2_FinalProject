@@ -1,3 +1,21 @@
+# GameVault
+
+GameVault is an online video game store. Shoppers can browse a catalog, open a game for price, stock, publisher, and reviews, add copies to a cart, and check out into a personal library. Store managers can add, edit, and remove titles so the catalog stays current. Reviews are limited to games the account has already purchased, so ratings come from people who own the title.
+
+## Purpose
+
+GameVault was built as a final project for a Web Programming 2 course by Jaden Mayoff and Christopher Cardoza. The course asked for a full-stack web app with accounts, persistent data, and distinct roles. A game store fit that assignment: shoppers and managers use the same site, but only managers change the catalog, and a purchase has to be saved before a review is allowed.
+
+## Details
+
+The app is split into a React client and a TypeScript server backed by PostgreSQL.
+
+- The client is a React single-page app (Vite, React Router) with pages for the catalog, game details, login, signup, cart, and account.
+- The server is a custom HTTP server with its own router, controllers, and models. It stores users, games, cart lines, purchases, and reviews in a PostgreSQL database named `GameVault`.
+- Accounts use cookie sessions. Each user has a role (`user`, `admin`, or `manager`). Catalog changes are restricted to admins and managers.
+- Checkout records each purchase (date and price paid). The account page lists that library, and the game page only offers a review form when the signed-in user owns the game.
+- Model and HTTP behavior are covered by Jest tests, including signup, login, and admin-only catalog routes.
+
 ---
 title: "Project Proposal – GameVault"
 authors: ["Jaden Mayoff", "Christopher Cardoza"]
